@@ -57,5 +57,11 @@ export const socialLinks: (NavLink & { ariaLabel: string })[] = [
 
 export const contactEmail = "hello@neuroatlas.org.uk";
 
+export const companyDetails = {
+  legalName: "NeuroAtlas Private Limited",
+  registeredOffice: "A-1/4 MIDC, Shendra SEZ Area, Chhatrapati Sambhajinagar, Maharashtra 431154, India",
+  gstin: "27AAJCD2378N1Z2",
+};
+
 export const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://neuroatlas.in";
