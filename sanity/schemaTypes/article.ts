@@ -92,7 +92,7 @@ export const article = defineType({
       type: "text",
       rows: 3,
       group: "content",
-      validation: (Rule) => Rule.required().max(200),
+      validation: (Rule) => Rule.max(200),
     }),
     defineField({
       name: "body",

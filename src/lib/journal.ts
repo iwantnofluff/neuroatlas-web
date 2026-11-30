@@ -3,7 +3,7 @@ import { sanityFetch } from "@/lib/sanity/fetch";
 import type { Article } from "@/lib/journal-types";
 
 export type { ArticleCategory, ArticleSeo, Article } from "@/lib/journal-types";
-export { CATEGORIES } from "@/lib/journal-types";
+export { CATEGORIES, articleDescription } from "@/lib/journal-types";
 
 const ARTICLE_PROJECTION = /* groq */ `{
   "slug": slug.current,
@@ -48,7 +48,7 @@ function toArticle(raw: RawArticle, featured: boolean): Article {
   return {
     slug: raw.slug,
     title: raw.title,
-    standfirst: raw.standfirst,
+    standfirst: raw.standfirst?.trim() || null,
     category: raw.category,
     author: raw.author ?? "NeuroAtlas",
     publishedAt: raw.publishedAt,
