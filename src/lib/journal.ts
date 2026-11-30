@@ -14,7 +14,7 @@ const ARTICLE_PROJECTION = /* groq */ `{
   publishedAt,
   "updatedAt": _updatedAt,
   "faqs": coalesce(faqs[defined(question) && defined(answer)]{question, answer}, []),
-  "body": body[_type == "block"]{"text": pt::text(@)}.text,
+  "body": coalesce(body[_type == "block"], []),
   "image": mainImage,
   seo{
     metaTitle,

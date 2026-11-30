@@ -1,4 +1,5 @@
 import type { SanityImageSource } from "@sanity/image-url";
+import type { PortableTextBlock } from "next-sanity";
 
 export type ArticleCategory =
   | "Focus"
@@ -23,7 +24,7 @@ export type Article = {
   /** When the article was last edited in Sanity. */
   updatedAt?: string;
   faqs: { question: string; answer: string }[];
-  body: string[];
+  body: PortableTextBlock[];
   image: SanityImageSource;
   featured?: boolean;
   seo?: ArticleSeo;

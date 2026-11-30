@@ -11,6 +11,7 @@ import { siteUrl } from "@/lib/nav";
 import { articleStructuredData } from "@/lib/structuredData";
 import { JsonLd } from "@/components/JsonLd";
 import { ArticleFaq } from "@/components/ArticleFaq";
+import { ArticleBody } from "@/components/ArticleBody";
 
 export async function generateStaticParams() {
   const slugs = await getAllArticleSlugs();
@@ -117,15 +118,7 @@ export default async function ArticlePage({
           />
         </Reveal>
 
-        <div className="mt-12 grid gap-6">
-          {article.body.map((paragraph, i) => (
-            <Reveal key={i} delay={i * 0.06} y={20}>
-              <p className="text-pretty text-lg leading-relaxed text-ink/80">
-                {paragraph}
-              </p>
-            </Reveal>
-          ))}
-        </div>
+        <ArticleBody value={article.body} />
 
         <ArticleFaq faqs={article.faqs} />
       </div>

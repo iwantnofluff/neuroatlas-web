@@ -99,7 +99,35 @@ export const article = defineType({
       title: "Body",
       type: "array",
       of: [
-        defineArrayMember({ type: "block" }),
+        defineArrayMember({
+          type: "block",
+          styles: [
+            { title: "Normal", value: "normal" },
+            { title: "Heading 2", value: "h2" },
+            { title: "Heading 3", value: "h3" },
+            { title: "Heading 4", value: "h4" },
+            { title: "Quote", value: "blockquote" },
+          ],
+          marks: {
+            annotations: [
+              {
+                name: "link",
+                title: "Link",
+                type: "object",
+                fields: [
+                  defineField({
+                    name: "href",
+                    title: "URL",
+                    description: "A site path such as /pricing, or a full https:// address.",
+                    type: "url",
+                    validation: (Rule) =>
+                      Rule.required().uri({ allowRelative: true, scheme: ["http", "https", "mailto", "tel"] }),
+                  }),
+                ],
+              },
+            ],
+          },
+        }),
         defineArrayMember({ type: "image", options: { hotspot: true } }),
       ],
       group: "content",
