@@ -1,5 +1,5 @@
 import { contactEmail, siteUrl, socialLinks } from "@/lib/nav";
-import { articleDescription } from "@/lib/journal-types";
+import { articleDescription, type Article } from "@/lib/journal-types";
 
 export const ORGANIZATION_ID = `${siteUrl}/#organization`;
 const WEBSITE_ID = `${siteUrl}/#website`;
@@ -90,7 +90,7 @@ export const appStructuredData = {
 type ArticleForSchema = {
   title: string;
   standfirst: string | null;
-  body: string[];
+  body: Article["body"];
   author: string;
   publishedAt: string;
   updatedAt?: string;

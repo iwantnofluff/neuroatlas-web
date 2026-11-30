@@ -36,7 +36,11 @@ const DESCRIPTION_LENGTH = 160;
  *  article has no excerpt, for meta and schema descriptions. */
 export function articleDescription(article: Pick<Article, "standfirst" | "body">) {
   if (article.standfirst) return article.standfirst;
-  const opening = article.body.join(" ").replace(/\s+/g, " ").trim();
+  const opening = article.body
+    .map((block) => block.children.map((child) => (typeof child.text === "string" ? child.text : "")).join(""))
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
   if (opening.length <= DESCRIPTION_LENGTH) return opening || undefined;
   return `${opening.slice(0, opening.lastIndexOf(" ", DESCRIPTION_LENGTH - 1))}…`;
 }
