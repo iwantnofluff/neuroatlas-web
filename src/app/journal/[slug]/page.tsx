@@ -5,12 +5,13 @@ import { ArrowLeft } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
 import { ReadingProgressBar } from "@/components/ReadingProgressBar";
 import { ArticleHeroImage } from "@/components/ArticleHeroImage";
-import { getAllArticleSlugs, getArticleBySlug } from "@/lib/journal";
+import { articleDescription, getAllArticleSlugs, getArticleBySlug } from "@/lib/journal";
 import { urlForImage } from "@/lib/sanity/image";
 import { siteUrl } from "@/lib/nav";
 import { articleStructuredData } from "@/lib/structuredData";
 import { JsonLd } from "@/components/JsonLd";
 import { ArticleFaq } from "@/components/ArticleFaq";
+import { ArticleBody } from "@/components/ArticleBody";
 
 export async function generateStaticParams() {
   const slugs = await getAllArticleSlugs();
@@ -30,7 +31,7 @@ export async function generateMetadata({
   }
 
   const title = article.seo?.metaTitle ?? `${article.title} - NeuroAtlas Journal`;
-  const description = article.seo?.metaDescription ?? article.standfirst;
+  const description = article.seo?.metaDescription || articleDescription(article);
   const ogImage =
     article.seo?.ogImage ??
     urlForImage(article.image).width(1200).height(630).fit("crop").url();
@@ -93,9 +94,11 @@ export default async function ArticlePage({
           <h1 className="mt-3 text-balance font-serif font-normal uppercase tracking-normal text-4xl leading-tight text-navy lg:text-5xl">
             {article.title}
           </h1>
-          <p className="mt-6 text-pretty text-lg text-mist">
-            {article.standfirst}
-          </p>
+          {article.standfirst && (
+            <p className="mt-6 text-pretty text-lg text-mist">
+              {article.standfirst}
+            </p>
+          )}
           <p className="mt-6 text-sm text-mist/70">
             {article.author} &middot;{" "}
             <time dateTime={article.publishedAt}>
@@ -115,15 +118,7 @@ export default async function ArticlePage({
           />
         </Reveal>
 
-        <div className="mt-12 grid gap-6">
-          {article.body.map((paragraph, i) => (
-            <Reveal key={i} delay={i * 0.06} y={20}>
-              <p className="text-pretty text-lg leading-relaxed text-ink/80">
-                {paragraph}
-              </p>
-            </Reveal>
-          ))}
-        </div>
+        <ArticleBody value={article.body} />
 
         <ArticleFaq faqs={article.faqs} />
       </div>

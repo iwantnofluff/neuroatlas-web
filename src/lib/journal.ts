@@ -3,7 +3,7 @@ import { sanityFetch } from "@/lib/sanity/fetch";
 import type { Article } from "@/lib/journal-types";
 
 export type { ArticleCategory, ArticleSeo, Article } from "@/lib/journal-types";
-export { CATEGORIES } from "@/lib/journal-types";
+export { CATEGORIES, articleDescription } from "@/lib/journal-types";
 
 const ARTICLE_PROJECTION = /* groq */ `{
   "slug": slug.current,
@@ -14,7 +14,7 @@ const ARTICLE_PROJECTION = /* groq */ `{
   publishedAt,
   "updatedAt": _updatedAt,
   "faqs": coalesce(faqs[defined(question) && defined(answer)]{question, answer}, []),
-  "body": body[_type == "block"]{"text": pt::text(@)}.text,
+  "body": coalesce(body[_type == "block"], []),
   "image": mainImage,
   seo{
     metaTitle,
@@ -48,7 +48,7 @@ function toArticle(raw: RawArticle, featured: boolean): Article {
   return {
     slug: raw.slug,
     title: raw.title,
-    standfirst: raw.standfirst,
+    standfirst: raw.standfirst?.trim() || null,
     category: raw.category,
     author: raw.author ?? "NeuroAtlas",
     publishedAt: raw.publishedAt,
