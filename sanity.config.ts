@@ -8,8 +8,13 @@ import { neuroAtlasTheme } from "./sanity/theme";
 const projectId =
   process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || "placeholder-project-id";
 const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || "production";
+/** The embedded Studio previews the site it is served from. Next.js only
+ *  inlines NEXT_PUBLIC_ variables into browser code, so the env fallback
+ *  covers the standalone `sanity dev` Studio alone. */
 const previewOrigin =
-  process.env.SANITY_STUDIO_PREVIEW_ORIGIN || "http://localhost:3000";
+  typeof window !== "undefined"
+    ? window.location.origin
+    : process.env.SANITY_STUDIO_PREVIEW_ORIGIN || "http://localhost:3000";
 
 export default defineConfig({
   name: "neuroatlas-journal",

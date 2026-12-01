@@ -72,9 +72,11 @@ export default async function JournalPage() {
                     <h2 className="mt-3 text-balance font-serif font-normal uppercase tracking-normal text-2xl leading-tight text-cream sm:text-3xl">
                       {featured.title}
                     </h2>
-                    <p className="mt-3 text-pretty text-base text-cream/75">
-                      {featured.standfirst}
-                    </p>
+                    {featured.standfirst && (
+                      <p className="mt-3 text-pretty text-base text-cream/75">
+                        {featured.standfirst}
+                      </p>
+                    )}
                     <span className="mt-4 inline-flex items-center gap-1.5 text-sm tracking-wide text-cream underline decoration-cream/30 underline-offset-4 transition-colors group-hover:decoration-cream">
                       Read Article
                       <ArrowUpRight aria-hidden="true" className="size-4" />

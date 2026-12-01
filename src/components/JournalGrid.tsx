@@ -91,7 +91,9 @@ export function JournalGrid({ articles }: { articles: Article[] }) {
               <h3 className="mt-2 text-balance font-serif font-normal uppercase tracking-normal text-xl text-navy transition-transform duration-300 group-hover:-translate-y-0.5">
                 {article.title}
               </h3>
-              <p className="mt-2 text-pretty text-sm text-mist">{article.standfirst}</p>
+              {article.standfirst && (
+                <p className="mt-2 text-pretty text-sm text-mist">{article.standfirst}</p>
+              )}
             </a>
           </motion.div>
         ))}
