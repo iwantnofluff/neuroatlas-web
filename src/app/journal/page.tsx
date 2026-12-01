@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
 import { JournalGrid } from "@/components/JournalGrid";
 import { NewsletterForm } from "@/components/NewsletterForm";
-import { getArticles } from "@/lib/journal";
+import { articlePath, getArticles } from "@/lib/journal";
 import { urlForImage } from "@/lib/sanity/image";
 import { NOT_YET_INDEXABLE, pageMetadata } from "@/lib/seo";
 
@@ -22,9 +22,6 @@ export async function generateMetadata() {
 export default async function JournalPage() {
   const articles = await getArticles();
   const featured = articles.find((article) => article.featured) ?? articles[0];
-  const rest = featured
-    ? articles.filter((article) => article.slug !== featured.slug)
-    : [];
 
   return (
     <main>
@@ -48,7 +45,7 @@ export default async function JournalPage() {
           <div className="mx-auto max-w-6xl">
             <Reveal y={20}>
               <a
-                href={`/journal/${featured.slug}`}
+                href={articlePath(featured)}
                 className="tap-press group grid items-center gap-8 rounded-3xl lg:grid-cols-12 lg:gap-12"
               >
                 <div className="relative aspect-[3/2] overflow-hidden rounded-3xl border border-navy/10 bg-navy/5 lg:col-span-7">
@@ -92,7 +89,7 @@ export default async function JournalPage() {
             </h2>
           </Reveal>
           <div className="mt-10">
-            <JournalGrid articles={rest} />
+            <JournalGrid articles={articles} featuredSlug={featured?.slug} />
           </div>
         </div>
       </section>

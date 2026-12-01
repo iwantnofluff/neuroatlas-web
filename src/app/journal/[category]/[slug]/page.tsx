@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
 import { ReadingProgressBar } from "@/components/ReadingProgressBar";
 import { ArticleHeroImage } from "@/components/ArticleHeroImage";
-import { articleDescription, getAllArticleSlugs, getArticleBySlug } from "@/lib/journal";
+import { articleDescription, articlePath, categorySlug, getAllArticlePaths, getArticleByPreviousSlug, getArticleBySlug } from "@/lib/journal";
 import { urlForImage } from "@/lib/sanity/image";
 import { siteUrl } from "@/lib/nav";
 import { articleStructuredData } from "@/lib/structuredData";
@@ -14,14 +14,14 @@ import { ArticleFaq } from "@/components/ArticleFaq";
 import { ArticleBody } from "@/components/ArticleBody";
 
 export async function generateStaticParams() {
-  const slugs = await getAllArticleSlugs();
-  return slugs.map((slug) => ({ slug }));
+  const paths = await getAllArticlePaths();
+  return paths.map((article) => ({ category: categorySlug(article.category), slug: article.slug }));
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ category: string; slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
   const article = await getArticleBySlug(slug);
@@ -35,7 +35,7 @@ export async function generateMetadata({
   const ogImage =
     article.seo?.ogImage ??
     urlForImage(article.image).width(1200).height(630).fit("crop").url();
-  const url = `${siteUrl}/journal/${article.slug}`;
+  const url = `${siteUrl}${articlePath(article)}`;
 
   return {
     title,
@@ -62,16 +62,22 @@ export async function generateMetadata({
 export default async function ArticlePage({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ category: string; slug: string }>;
 }) {
-  const { slug } = await params;
+  const { category, slug } = await params;
   const article = await getArticleBySlug(slug);
 
   if (!article) {
+    const moved = await getArticleByPreviousSlug(slug);
+    if (moved) permanentRedirect(articlePath(moved));
     notFound();
   }
 
-  const url = `${siteUrl}/journal/${article.slug}`;
+  if (articlePath(article) !== `/journal/${category}/${slug}`) {
+    permanentRedirect(articlePath(article));
+  }
+
+  const url = `${siteUrl}${articlePath(article)}`;
   const ogImage =
     article.seo?.ogImage ??
     urlForImage(article.image).width(1200).height(630).fit("crop").url();
@@ -79,7 +85,7 @@ export default async function ArticlePage({
     <main className="bg-cream">
       <ReadingProgressBar />
       <JsonLd data={articleStructuredData(article, url, ogImage)} />
-      <div className="mx-auto max-w-2xl px-6 pt-32 pb-20 md:pt-40 lg:pt-48">
+      <div className="mx-auto max-w-4xl px-6 pt-32 pb-20 md:pt-40 lg:pt-48">
         <Reveal y={20}>
           <Link
             href="/journal"

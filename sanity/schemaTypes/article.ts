@@ -1,12 +1,5 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
-
-const CATEGORIES = [
-  "Focus",
-  "Pressure",
-  "Recovery",
-  "Founder Viewpoints",
-  "Pilot Stories",
-];
+import { CATEGORIES } from "../../src/lib/journal-types";
 
 const SLUG_MAX_LENGTH = 80;
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -49,7 +42,7 @@ export const article = defineType({
       title: "Slug",
       type: "slug",
       description:
-        "The article's address: neuroatlas.in/journal/your-slug. Lowercase words joined by hyphens, no dates. Changing it after publishing breaks existing links.",
+        "The article's address: neuroatlas.in/journal/category/your-slug. Lowercase words joined by hyphens, no dates. If you change it after publishing, the old address redirects here automatically.",
       options: { source: "title", maxLength: SLUG_MAX_LENGTH, slugify: slugifyTitle },
       group: "content",
       validation: (Rule) =>
@@ -63,6 +56,15 @@ export const article = defineType({
         }),
     }),
     defineField({
+      name: "previousSlugs",
+      title: "Previous slugs",
+      description:
+        "Old addresses that redirect to this article. Filled in automatically when you publish a changed slug; add one by hand only for a link that still points at an old address.",
+      type: "array",
+      of: [defineArrayMember({ type: "string" })],
+      group: "seo",
+    }),
+    defineField({
       name: "author",
       title: "Author",
       type: "reference",
@@ -74,7 +76,8 @@ export const article = defineType({
       name: "category",
       title: "Category",
       type: "string",
-      options: { list: CATEGORIES },
+      description: "Part of the article's address. Changing it after publishing redirects the old address automatically.",
+      options: { list: [...CATEGORIES] },
       group: "content",
       validation: (Rule) => Rule.required(),
     }),

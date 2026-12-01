@@ -3,7 +3,7 @@ import { sanityFetch } from "@/lib/sanity/fetch";
 import type { Article } from "@/lib/journal-types";
 
 export type { ArticleCategory, ArticleSeo, Article } from "@/lib/journal-types";
-export { CATEGORIES, articleDescription } from "@/lib/journal-types";
+export { CATEGORIES, articleDescription, articlePath, categoryFromSlug, categorySlug } from "@/lib/journal-types";
 
 const ARTICLE_PROJECTION = /* groq */ `{
   "slug": slug.current,
@@ -31,8 +31,12 @@ const ARTICLE_BY_SLUG_QUERY = /* groq */ `
   *[_type == "article" && slug.current == $slug][0] ${ARTICLE_PROJECTION}
 `;
 
-const ALL_SLUGS_QUERY = /* groq */ `
-  *[_type == "article" && defined(slug.current)].slug.current
+const ALL_PATHS_QUERY = /* groq */ `
+  *[_type == "article" && defined(slug.current)]{"slug": slug.current, category}
+`;
+
+const PATH_BY_PREVIOUS_SLUG_QUERY = /* groq */ `
+  *[_type == "article" && defined(slug.current) && $slug in previousSlugs][0]{"slug": slug.current, category}
 `;
 
 type RawArticle = Omit<Article, "author" | "seo" | "featured"> & {
@@ -87,7 +91,14 @@ export async function getArticleBySlug(
   return toArticle(raw, false);
 }
 
-export async function getAllArticleSlugs(): Promise<string[]> {
+export type ArticlePathParts = Pick<Article, "slug" | "category">;
+
+/** The article that used to live at `slug`, for redirecting old addresses. */
+export async function getArticleByPreviousSlug(slug: string) {
+  return sanityFetch<ArticlePathParts | null>(PATH_BY_PREVIOUS_SLUG_QUERY, { slug }, null);
+}
+
+export async function getAllArticlePaths(): Promise<ArticlePathParts[]> {
   // Guarded the same way sanityFetch guards itself (see that file's own
   // comment) — this one bypasses sanityFetch entirely (it needs a fixed
   // 60s revalidate regardless of draft mode) and runs inside
@@ -95,7 +106,7 @@ export async function getAllArticleSlugs(): Promise<string[]> {
   // request against the client's own placeholder project id here would
   // hang/fail the build too, not just at request time.
   if (!isSanityConfigured) return [];
-  return sanityClient.fetch<string[]>(ALL_SLUGS_QUERY, {}, {
+  return sanityClient.fetch<ArticlePathParts[]>(ALL_PATHS_QUERY, {}, {
     next: { revalidate: 60 },
   });
 }

@@ -1,12 +1,16 @@
 import type { SanityImageSource } from "@sanity/image-url";
 import type { PortableTextBlock } from "next-sanity";
 
-export type ArticleCategory =
-  | "Focus"
-  | "Pressure"
-  | "Recovery"
-  | "Founder Viewpoints"
-  | "Pilot Stories";
+export const CATEGORIES = [
+  "Essentials",
+  "Focus",
+  "Pressure",
+  "Recovery",
+  "Founder Viewpoints",
+  "Pilot Stories",
+] as const;
+
+export type ArticleCategory = (typeof CATEGORIES)[number];
 
 export type ArticleSeo = {
   metaTitle?: string;
@@ -45,10 +49,14 @@ export function articleDescription(article: Pick<Article, "standfirst" | "body">
   return `${opening.slice(0, opening.lastIndexOf(" ", DESCRIPTION_LENGTH - 1))}…`;
 }
 
-export const CATEGORIES: ArticleCategory[] = [
-  "Focus",
-  "Pressure",
-  "Recovery",
-  "Founder Viewpoints",
-  "Pilot Stories",
-];
+export function categorySlug(category: ArticleCategory) {
+  return category.toLowerCase().replace(/\s+/g, "-");
+}
+
+export function categoryFromSlug(slug: string) {
+  return CATEGORIES.find((category) => categorySlug(category) === slug);
+}
+
+export function articlePath(article: Pick<Article, "category" | "slug">) {
+  return `/journal/${categorySlug(article.category)}/${article.slug}`;
+}
