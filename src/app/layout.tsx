@@ -25,6 +25,7 @@ const boowie = localFont({
   variable: "--font-boowie",
   weight: "400",
   display: "swap",
+  declarations: [{ prop: "unicode-range", value: "U+0000-00B6, U+00B8-FFFF" }],
 });
 
 // Only Mont-Book (weight 400, "Book") was present in the asset drop this

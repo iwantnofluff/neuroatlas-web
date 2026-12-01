@@ -4,6 +4,8 @@ import { visionTool } from "@sanity/vision";
 import { presentationTool, defineLocations } from "sanity/presentation";
 import { schemaTypes } from "./sanity/schemaTypes";
 import { neuroAtlasTheme } from "./sanity/theme";
+import { publishWithSlugHistory } from "./sanity/actions/publishWithSlugHistory";
+import { articlePath } from "./src/lib/journal-types";
 
 const projectId =
   process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || "placeholder-project-id";
@@ -34,12 +36,12 @@ export default defineConfig({
       resolve: {
         locations: {
           article: defineLocations({
-            select: { title: "title", slug: "slug.current" },
+            select: { title: "title", slug: "slug.current", category: "category" },
             resolve: (doc) => ({
               locations: [
                 {
                   title: doc?.title || "Untitled",
-                  href: `/journal/${doc?.slug}`,
+                  href: doc?.slug && doc?.category ? articlePath({ slug: doc.slug, category: doc.category }) : "/journal",
                 },
                 { title: "Journal index", href: "/journal" },
               ],
@@ -49,5 +51,11 @@ export default defineConfig({
       },
     }),
   ],
+  document: {
+    actions: (prev, context) =>
+      context.schemaType === "article"
+        ? prev.map((action) => (action.action === "publish" ? publishWithSlugHistory(action) : action))
+        : prev,
+  },
   theme: neuroAtlasTheme,
 });

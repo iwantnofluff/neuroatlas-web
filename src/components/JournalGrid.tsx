@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useSyncExternalStore } from "react";
 import Image from "next/image";
 import { motion, type Variants } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useSafeReducedMotion } from "@/lib/useSafeReducedMotion";
-import { CATEGORIES, type Article, type ArticleCategory } from "@/lib/journal-types";
+import { CATEGORIES, articlePath, categoryFromSlug, categorySlug, type Article, type ArticleCategory } from "@/lib/journal-types";
 import { urlForImage } from "@/lib/sanity/image";
 
 type Filter = "All" | ArticleCategory;
@@ -30,10 +30,35 @@ function cardVariants(reduceMotion: boolean): Variants {
   };
 }
 
-export function JournalGrid({ articles }: { articles: Article[] }) {
-  const [active, setActive] = useState<Filter>("All");
+/** "All" leaves out the featured article, which leads the page above the
+ *  grid; a category tab lists every article in it, the featured one too. */
+const FILTER_CHANGE = "journal-filter-change";
+
+function subscribeToFilter(onChange: () => void) {
+  addEventListener("popstate", onChange);
+  addEventListener(FILTER_CHANGE, onChange);
+  return () => {
+    removeEventListener("popstate", onChange);
+    removeEventListener(FILTER_CHANGE, onChange);
+  };
+}
+
+export function JournalGrid({ articles, featuredSlug }: { articles: Article[]; featuredSlug?: string }) {
+  const search = useSyncExternalStore(subscribeToFilter, () => location.search, () => "");
+  const active: Filter = categoryFromSlug(new URLSearchParams(search).get("category") ?? "") ?? "All";
   const reduceMotion = useSafeReducedMotion();
-  const filtered = active === "All" ? articles : articles.filter((a) => a.category === active);
+  const filtered =
+    active === "All"
+      ? articles.filter((a) => a.slug !== featuredSlug)
+      : articles.filter((a) => a.category === active);
+
+  function selectFilter(filter: Filter) {
+    const url = new URL(location.href);
+    if (filter === "All") url.searchParams.delete("category");
+    else url.searchParams.set("category", categorySlug(filter));
+    history.replaceState(history.state, "", url);
+    dispatchEvent(new Event(FILTER_CHANGE));
+  }
 
   return (
     <div>
@@ -45,7 +70,7 @@ export function JournalGrid({ articles }: { articles: Article[] }) {
           <motion.button
             key={filter}
             type="button"
-            onClick={() => setActive(filter)}
+            onClick={() => selectFilter(filter)}
             whileHover={{ scale: reduceMotion ? 1 : 1.05 }}
             whileTap={{ scale: reduceMotion ? 1 : 0.96 }}
             className={cn(
@@ -75,7 +100,7 @@ export function JournalGrid({ articles }: { articles: Article[] }) {
       >
         {filtered.map((article) => (
           <motion.div key={article.slug} variants={cardVariants(reduceMotion)}>
-            <a href={`/journal/${article.slug}`} className="tap-press group block rounded-2xl">
+            <a href={articlePath(article)} className="tap-press group block rounded-2xl">
               <div className="relative aspect-video overflow-hidden rounded-2xl border border-navy/10 bg-navy/5">
                 <Image
                   src={urlForImage(article.image).width(800).height(450).fit("crop").url()}
@@ -98,6 +123,11 @@ export function JournalGrid({ articles }: { articles: Article[] }) {
           </motion.div>
         ))}
       </motion.div>
+      {active !== "All" && filtered.length === 0 && (
+        <p className="mt-10 text-center text-pretty text-base text-mist">
+          No {active} articles yet. New pieces land here as they are published.
+        </p>
+      )}
     </div>
   );
 }

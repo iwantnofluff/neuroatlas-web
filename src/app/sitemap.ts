@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { siteUrl } from "@/lib/nav";
-import { getArticles } from "@/lib/journal";
+import { articlePath, getArticles } from "@/lib/journal";
 
 const PAGES: { path: string; priority: number; changeFrequency: "weekly" | "monthly" | "yearly" }[] = [
   { path: "", priority: 1, changeFrequency: "monthly" },
@@ -38,7 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ? [{ url: `${siteUrl}/journal`, changeFrequency: "weekly" as const, priority: 0.8 }]
       : []),
     ...articles.map((article) => ({
-      url: `${siteUrl}/journal/${article.slug}`,
+      url: `${siteUrl}${articlePath(article)}`,
       lastModified: new Date(article.updatedAt ?? article.publishedAt),
       changeFrequency: "monthly" as const,
       priority: 0.7,
