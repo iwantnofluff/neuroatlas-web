@@ -80,6 +80,23 @@ export function SmoothScroll() {
     lenis.start();
   }, [pathname]);
 
+  useEffect(() => {
+    function scrollToAnchor(event: MouseEvent) {
+      const lenis = lenisRef.current?.lenis;
+      const link = (event.target as Element | null)?.closest?.('a[href^="#"]');
+      if (!lenis || !link || event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const hash = link.getAttribute("href") ?? "";
+      const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (!target) return;
+      event.preventDefault();
+      history.pushState(history.state, "", hash);
+      lenis.scrollTo(target);
+    }
+    document.addEventListener("click", scrollToAnchor);
+    return () => document.removeEventListener("click", scrollToAnchor);
+  }, []);
+
   return (
     <ReactLenis
       root

@@ -1,13 +1,14 @@
 import { Reveal } from "@/components/Reveal";
+import { FAQ_SECTION_ID } from "@/lib/articleSections";
 
 /** An article's FAQ block, always expanded: every question and answer is
  *  visible on the page, which FAQPage structured data requires. */
 export function ArticleFaq({ faqs }: { faqs: { question: string; answer: string }[] }) {
   if (!faqs.length) return null;
   return (
-    <section aria-labelledby="article-faq" className="mt-16 border-t border-navy/10 pt-12">
+    <section aria-labelledby={FAQ_SECTION_ID} className="mt-16 border-t border-navy/10 pt-12">
       <Reveal y={20}>
-        <h2 id="article-faq" className="text-balance font-serif font-normal uppercase tracking-normal text-2xl leading-tight text-navy lg:text-3xl">
+        <h2 id={FAQ_SECTION_ID} className="scroll-mt-28 text-balance font-serif font-normal uppercase tracking-normal text-2xl leading-tight text-navy lg:text-3xl">
           Frequently Asked Questions
         </h2>
       </Reveal>
