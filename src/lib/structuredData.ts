@@ -1,4 +1,4 @@
-import { contactEmail, siteUrl, socialLinks } from "@/lib/nav";
+import { companyDetails, contactEmail, siteUrl, socialLinks } from "@/lib/nav";
 import { articleDescription, type Article } from "@/lib/journal-types";
 
 export const ORGANIZATION_ID = `${siteUrl}/#organization`;
@@ -13,13 +13,16 @@ const LOGO = {
 };
 
 /** Every fact here is one the site itself states (description, London
- *  headquarters, founder, contact address). `sameAs` lists the official
+ *  headquarters, founder, contact address, the registered company in the
+ *  footer). `sameAs` lists the official
  *  social profiles, the same links as the footer, so search engines tie
  *  them to this organisation. */
 const organization = {
   "@type": "Organization",
   "@id": ORGANIZATION_ID,
   name: "NeuroAtlas",
+  legalName: companyDetails.legalName,
+  vatID: companyDetails.gstin,
   url: siteUrl,
   logo: LOGO,
   image: LOGO,

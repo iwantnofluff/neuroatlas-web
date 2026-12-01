@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, type PointerEvent as ReactPointerEvent } from "react";
 import { motion, useMotionTemplate, useMotionValue, useSpring } from "framer-motion";
-import { contactEmail, footerNav, legalNav, socialLinks, type NavLink } from "@/lib/nav";
+import { companyDetails, contactEmail, footerNav, legalNav, socialLinks, type NavLink } from "@/lib/nav";
 import { LogoMark } from "@/components/LogoMark";
 import { ShimmerButton } from "@/components/ui/shimmer-button";
 import { useSafeReducedMotion } from "@/lib/useSafeReducedMotion";
@@ -235,9 +235,14 @@ export function Footer() {
           </div>
         </div>
 
-        <p className="mt-8 text-xs text-cream/40">
-          © {new Date().getFullYear()} NeuroAtlas. All rights reserved.
-        </p>
+        <div className="mt-8 space-y-1 text-xs text-cream/40">
+          <p>
+            © {new Date().getFullYear()} {companyDetails.legalName}. All rights reserved.
+          </p>
+          <p>
+            Registered office: {companyDetails.registeredOffice}. GSTIN {companyDetails.gstin}.
+          </p>
+        </div>
       </div>
 
       {/* The spotlight wordmark — see the component doc comment above
