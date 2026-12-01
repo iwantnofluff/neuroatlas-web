@@ -49,39 +49,34 @@ export default async function JournalPage() {
             <Reveal y={20}>
               <a
                 href={`/journal/${featured.slug}`}
-                className="group relative grid grid-cols-1 overflow-hidden rounded-3xl"
+                className="tap-press group grid items-center gap-8 rounded-3xl lg:grid-cols-12 lg:gap-12"
               >
-                <Image
-                  src={urlForImage(featured.image).width(1600).height(686).fit("crop").url()}
-                  alt={featured.title}
-                  fill
-                  priority
-                  sizes="(min-width: 1024px) 1152px, 100vw"
-                  className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
-                />
-                <div aria-hidden="true" className="col-start-1 row-start-1 aspect-video sm:aspect-[21/9]" />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-navy/85 via-navy/10 to-transparent"
-                />
-                <div className="relative col-start-1 row-start-1 self-end p-6 sm:p-10 lg:p-12">
-                  <div className="max-w-xl rounded-2xl border border-white/15 bg-white/10 p-6 backdrop-blur-md sm:p-8">
-                    <p className="text-xs tracking-[0.15em] text-gold-soft uppercase">
-                      {featured.category}
+                <div className="relative aspect-[3/2] overflow-hidden rounded-3xl border border-navy/10 bg-navy/5 lg:col-span-7">
+                  <Image
+                    src={urlForImage(featured.image).width(1500).height(1000).fit("crop").url()}
+                    alt={featured.title}
+                    fill
+                    priority
+                    sizes="(min-width: 1024px) 660px, 100vw"
+                    className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
+                  />
+                </div>
+                <div className="lg:col-span-5">
+                  <p className="text-xs tracking-[0.15em] text-gold-deep uppercase">
+                    {featured.category}
+                  </p>
+                  <h2 className="mt-3 text-balance font-serif font-normal uppercase tracking-normal text-3xl leading-tight text-navy lg:text-4xl">
+                    {featured.title}
+                  </h2>
+                  {featured.standfirst && (
+                    <p className="mt-4 text-pretty text-lg text-mist">
+                      {featured.standfirst}
                     </p>
-                    <h2 className="mt-3 text-balance font-serif font-normal uppercase tracking-normal text-2xl leading-tight text-cream sm:text-3xl">
-                      {featured.title}
-                    </h2>
-                    {featured.standfirst && (
-                      <p className="mt-3 text-pretty text-base text-cream/75">
-                        {featured.standfirst}
-                      </p>
-                    )}
-                    <span className="mt-4 inline-flex items-center gap-1.5 text-sm tracking-wide text-cream underline decoration-cream/30 underline-offset-4 transition-colors group-hover:decoration-cream">
-                      Read Article
-                      <ArrowUpRight aria-hidden="true" className="size-4" />
-                    </span>
-                  </div>
+                  )}
+                  <span className="mt-6 inline-flex items-center gap-1.5 text-sm tracking-wide text-navy underline decoration-gold-deep decoration-2 underline-offset-4 transition-colors group-hover:decoration-navy">
+                    Read Article
+                    <ArrowUpRight aria-hidden="true" className="size-4" />
+                  </span>
                 </div>
               </a>
             </Reveal>
