@@ -89,7 +89,7 @@ export default async function JournalPage() {
             </h2>
           </Reveal>
           <div className="mt-10">
-            <JournalGrid articles={articles} featuredSlug={featured?.slug} />
+            <JournalGrid articles={articles} />
           </div>
         </div>
       </section>

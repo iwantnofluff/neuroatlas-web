@@ -124,7 +124,7 @@ export default async function ArticlePage({
           />
         </Reveal>
 
-        <ArticleBody value={article.body} />
+        <ArticleBody value={article.body} hasFaq={article.faqs.length > 0} />
 
         <ArticleFaq faqs={article.faqs} />
       </div>

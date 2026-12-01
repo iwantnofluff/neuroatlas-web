@@ -43,14 +43,11 @@ function subscribeToFilter(onChange: () => void) {
   };
 }
 
-export function JournalGrid({ articles, featuredSlug }: { articles: Article[]; featuredSlug?: string }) {
+export function JournalGrid({ articles }: { articles: Article[] }) {
   const search = useSyncExternalStore(subscribeToFilter, () => location.search, () => "");
   const active: Filter = categoryFromSlug(new URLSearchParams(search).get("category") ?? "") ?? "All";
   const reduceMotion = useSafeReducedMotion();
-  const filtered =
-    active === "All"
-      ? articles.filter((a) => a.slug !== featuredSlug)
-      : articles.filter((a) => a.category === active);
+  const filtered = active === "All" ? articles : articles.filter((a) => a.category === active);
 
   function selectFilter(filter: Filter) {
     const url = new URL(location.href);
