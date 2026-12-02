@@ -25,7 +25,19 @@ export default async function JournalPage() {
 
   return (
     <main>
-      <section className="bg-navy px-6 pt-32 pb-20 text-cream md:pt-40 lg:px-10 lg:pt-48 lg:pb-24">
+      <section className="relative isolate overflow-hidden bg-navy px-6 pt-32 pb-20 text-cream md:pt-40 lg:px-10 lg:pt-48 lg:pb-24">
+        <Image
+          src="/photos/journal-hero.jpg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="-z-20 object-cover object-[60%_center]"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-gradient-to-r from-navy/90 via-navy/65 to-navy/25"
+        />
         <div className="mx-auto max-w-4xl">
           <Reveal y={20}>
             <p className="eyebrow">Journal</p>
