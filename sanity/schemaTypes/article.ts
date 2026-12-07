@@ -1,4 +1,4 @@
-import { defineArrayMember, defineField, defineType } from "sanity";
+import { defineArrayMember, defineField, defineType, type PortableTextPluginsProps } from "sanity";
 import { CATEGORIES } from "../../src/lib/journal-types";
 
 const SLUG_MAX_LENGTH = 80;
@@ -18,6 +18,91 @@ function slugifyTitle(title: string) {
     .replace(/^-+|-+$/g, "");
   if (slug.length <= SLUG_MAX_LENGTH) return slug;
   return slug.slice(0, SLUG_MAX_LENGTH).replace(/-[^-]*$/, "");
+}
+
+export function isScheduled(publishedAt?: string) {
+  return Boolean(publishedAt) && new Date(publishedAt as string).getTime() > Date.now();
+}
+
+export function formatGoLive(publishedAt: string) {
+  return new Date(publishedAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+const linkAnnotation = {
+  name: "link",
+  title: "Link",
+  type: "object",
+  fields: [
+    defineField({
+      name: "href",
+      title: "URL",
+      description: "A site path such as /pricing, or a full https:// address.",
+      type: "url",
+      validation: (Rule) =>
+        Rule.required().uri({ allowRelative: true, scheme: ["http", "https", "mailto", "tel"] }),
+    }),
+  ],
+};
+
+const tableMember = defineArrayMember({
+  name: "table",
+  title: "Table",
+  type: "object",
+  fields: [
+    defineField({ name: "headerRows", title: "Header rows", type: "number", hidden: true }),
+    defineField({
+      name: "rows",
+      title: "Rows",
+      type: "array",
+      of: [
+        defineArrayMember({
+          name: "row",
+          title: "Row",
+          type: "object",
+          fields: [
+            defineField({
+              name: "cells",
+              title: "Cells",
+              type: "array",
+              of: [
+                defineArrayMember({
+                  name: "cell",
+                  title: "Cell",
+                  type: "object",
+                  fields: [
+                    defineField({
+                      name: "value",
+                      title: "Content",
+                      type: "array",
+                      of: [
+                        defineArrayMember({
+                          type: "block",
+                          styles: [{ title: "Normal", value: "normal" }],
+                          lists: [
+                            { title: "Bullet", value: "bullet" },
+                            { title: "Numbered", value: "number" },
+                          ],
+                          marks: { annotations: [linkAnnotation] },
+                        }),
+                      ],
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+      ],
+    }),
+  ],
+  preview: {
+    select: { rows: "rows" },
+    prepare: ({ rows }: { rows?: unknown[] }) => ({ title: "Table", subtitle: `${rows?.length ?? 0} rows` }),
+  },
+});
+
+function withTableEditing(props: PortableTextPluginsProps) {
+  return props.renderDefault({ ...props, plugins: { ...props.plugins, table: { enabled: true } } });
 }
 
 export const article = defineType({
@@ -111,28 +196,12 @@ export const article = defineType({
             { title: "Heading 4", value: "h4" },
             { title: "Quote", value: "blockquote" },
           ],
-          marks: {
-            annotations: [
-              {
-                name: "link",
-                title: "Link",
-                type: "object",
-                fields: [
-                  defineField({
-                    name: "href",
-                    title: "URL",
-                    description: "A site path such as /pricing, or a full https:// address.",
-                    type: "url",
-                    validation: (Rule) =>
-                      Rule.required().uri({ allowRelative: true, scheme: ["http", "https", "mailto", "tel"] }),
-                  }),
-                ],
-              },
-            ],
-          },
+          marks: { annotations: [linkAnnotation] },
         }),
         defineArrayMember({ type: "image", options: { hotspot: true } }),
+        tableMember,
       ],
+      components: { portableText: { plugins: withTableEditing } },
       group: "content",
     }),
     defineField({
@@ -159,7 +228,10 @@ export const article = defineType({
     defineField({
       name: "publishedAt",
       title: "Published At",
+      description:
+        "When the article goes live. Pick a future date and time, then publish, to schedule it: it stays hidden on the site until then and appears within a minute of that time.",
       type: "datetime",
+      initialValue: () => new Date().toISOString(),
       group: "content",
       validation: (Rule) => Rule.required(),
     }),
@@ -171,6 +243,11 @@ export const article = defineType({
     }),
   ],
   preview: {
-    select: { title: "title", subtitle: "category", media: "mainImage" },
+    select: { title: "title", category: "category", publishedAt: "publishedAt", media: "mainImage" },
+    prepare: ({ title, category, publishedAt, media }) => ({
+      title,
+      media,
+      subtitle: isScheduled(publishedAt) ? `${category} · Scheduled for ${formatGoLive(publishedAt)}` : category,
+    }),
   },
 });

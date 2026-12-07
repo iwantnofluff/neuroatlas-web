@@ -1,3 +1,4 @@
+import { draftMode } from "next/headers";
 import { sanityClient, isSanityConfigured } from "@/lib/sanity/client";
 import { sanityFetch } from "@/lib/sanity/fetch";
 import type { Article } from "@/lib/journal-types";
@@ -14,7 +15,7 @@ const ARTICLE_PROJECTION = /* groq */ `{
   publishedAt,
   "updatedAt": _updatedAt,
   "faqs": coalesce(faqs[defined(question) && defined(answer)]{question, answer}, []),
-  "body": coalesce(body[_type == "block"], []),
+  "body": coalesce(body[_type in ["block", "table"]], []),
   "image": mainImage,
   seo{
     metaTitle,
@@ -23,20 +24,22 @@ const ARTICLE_PROJECTION = /* groq */ `{
   }
 }`;
 
+const IS_LIVE = /* groq */ `($includeScheduled || publishedAt <= now())`;
+
 const ALL_ARTICLES_QUERY = /* groq */ `
-  *[_type == "article" && defined(slug.current)] | order(publishedAt desc) ${ARTICLE_PROJECTION}
+  *[_type == "article" && defined(slug.current) && ${IS_LIVE}] | order(publishedAt desc) ${ARTICLE_PROJECTION}
 `;
 
 const ARTICLE_BY_SLUG_QUERY = /* groq */ `
-  *[_type == "article" && slug.current == $slug][0] ${ARTICLE_PROJECTION}
+  *[_type == "article" && slug.current == $slug && ${IS_LIVE}][0] ${ARTICLE_PROJECTION}
 `;
 
 const ALL_PATHS_QUERY = /* groq */ `
-  *[_type == "article" && defined(slug.current)]{"slug": slug.current, category}
+  *[_type == "article" && defined(slug.current) && publishedAt <= now()]{"slug": slug.current, category}
 `;
 
 const PATH_BY_PREVIOUS_SLUG_QUERY = /* groq */ `
-  *[_type == "article" && defined(slug.current) && $slug in previousSlugs][0]{"slug": slug.current, category}
+  *[_type == "article" && defined(slug.current) && $slug in previousSlugs && ${IS_LIVE}][0]{"slug": slug.current, category}
 `;
 
 type RawArticle = Omit<Article, "author" | "seo" | "featured"> & {
@@ -71,8 +74,14 @@ function toArticle(raw: RawArticle, featured: boolean): Article {
   };
 }
 
+/** Scheduled articles (a future publishedAt) stay off the site until their
+ *  time comes, except in draft mode so editors can preview them. */
+async function includeScheduled() {
+  return (await draftMode()).isEnabled;
+}
+
 export async function getArticles(): Promise<Article[]> {
-  const raw = await sanityFetch<RawArticle[]>(ALL_ARTICLES_QUERY, {}, []);
+  const raw = await sanityFetch<RawArticle[]>(ALL_ARTICLES_QUERY, { includeScheduled: await includeScheduled() }, []);
   return raw.map((article, i) => toArticle(article, i === 0));
 }
 
@@ -84,7 +93,7 @@ export async function getArticleBySlug(
   // doesn't need the extra round trip getArticles() makes to compute it.
   const raw = await sanityFetch<RawArticle | null>(
     ARTICLE_BY_SLUG_QUERY,
-    { slug },
+    { slug, includeScheduled: await includeScheduled() },
     null
   );
   if (!raw) return undefined;
@@ -95,7 +104,7 @@ export type ArticlePathParts = Pick<Article, "slug" | "category">;
 
 /** The article that used to live at `slug`, for redirecting old addresses. */
 export async function getArticleByPreviousSlug(slug: string) {
-  return sanityFetch<ArticlePathParts | null>(PATH_BY_PREVIOUS_SLUG_QUERY, { slug }, null);
+  return sanityFetch<ArticlePathParts | null>(PATH_BY_PREVIOUS_SLUG_QUERY, { slug, includeScheduled: await includeScheduled() }, null);
 }
 
 export async function getAllArticlePaths(): Promise<ArticlePathParts[]> {

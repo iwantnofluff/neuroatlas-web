@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { PortableText, type PortableTextBlock, type PortableTextComponents } from "next-sanity";
+import { PortableText, type PortableTextComponents } from "next-sanity";
 import { Reveal } from "@/components/Reveal";
 import { siteUrl } from "@/lib/nav";
 import { linkArticleSections } from "@/lib/articleSections";
+import type { ArticleBodyNode, ArticleTable } from "@/lib/journal-types";
 
 const HEADING = "scroll-mt-28 text-balance font-serif font-normal uppercase tracking-normal text-navy";
 const LINK =
@@ -51,31 +52,74 @@ function articleComponents(headingIds: Map<string, string>): PortableTextCompone
       bullet: ({ children }) => <ul className="list-disc space-y-2 pl-6 text-lg leading-relaxed text-ink/80 marker:text-gold-deep">{children}</ul>,
       number: ({ children }) => <ol className="list-decimal space-y-2 pl-6 text-lg leading-relaxed text-ink/80 marker:text-gold-deep">{children}</ol>,
     },
-    marks: {
-      link: ({ children, value }) => {
-        const href: string = value?.href ?? "";
-        if (href.startsWith("#")) return <a href={href} className={LINK}>{children}</a>;
-        const path = sitePath(href);
-        if (path) return <Link href={path} className={LINK}>{children}</Link>;
-        const external = /^https?:/.test(href);
-        return (
-          <a
-            href={href}
-            className={LINK}
-            {...(external && { target: "_blank", rel: "noopener noreferrer" })}
-          >
-            {children}
-          </a>
-        );
-      },
+    marks: { link: linkMark },
+    types: {
+      table: ({ value, index }) => revealed(index, <ArticleTableView table={value} />),
     },
   };
 }
 
-export function ArticleBody({ value, hasFaq }: { value: PortableTextBlock[]; hasFaq: boolean }) {
+const linkMark: NonNullable<PortableTextComponents["marks"]>[string] = ({ children, value }) => {
+  const href: string = value?.href ?? "";
+  if (href.startsWith("#")) return <a href={href} className={LINK}>{children}</a>;
+  const path = sitePath(href);
+  if (path) return <Link href={path} className={LINK}>{children}</Link>;
+  const external = /^https?:/.test(href);
+  return (
+    <a
+      href={href}
+      className={LINK}
+      {...(external && { target: "_blank", rel: "noopener noreferrer" })}
+    >
+      {children}
+    </a>
+  );
+};
+
+const cellComponents: PortableTextComponents = {
+  block: { normal: ({ children }) => <p>{children}</p> },
+  list: {
+    bullet: ({ children }) => <ul className="list-disc space-y-1 pl-5 marker:text-gold-deep">{children}</ul>,
+    number: ({ children }) => <ol className="list-decimal space-y-1 pl-5 marker:text-gold-deep">{children}</ol>,
+  },
+  marks: { link: linkMark },
+};
+
+function ArticleTableView({ table }: { table: ArticleTable }) {
+  const rows = table.rows ?? [];
+  const headerRows = Math.min(table.headerRows ?? 0, rows.length);
+  const renderRow = (row: (typeof rows)[number], header: boolean) => (
+    <tr key={row._key} className={header ? "" : "border-t border-navy/10"}>
+      {(row.cells ?? []).map((cell) => {
+        const content = <div className="grid gap-2"><PortableText value={cell.value ?? []} components={cellComponents} /></div>;
+        return header ? (
+          <th key={cell._key} scope="col" className="px-5 py-4 text-left align-bottom text-xs font-normal tracking-[0.15em] text-gold-deep uppercase">
+            {content}
+          </th>
+        ) : (
+          <td key={cell._key} className="px-5 py-4 align-top">{content}</td>
+        );
+      })}
+    </tr>
+  );
+  return (
+    <div className="my-4 overflow-x-auto rounded-2xl border border-navy/10 bg-white/50 backdrop-blur-sm">
+      <table className="w-full min-w-[32rem] border-collapse text-base leading-relaxed text-ink/80">
+        {headerRows > 0 && (
+          <thead className="border-b border-gold-deep/30 bg-navy/[0.03]">
+            {rows.slice(0, headerRows).map((row) => renderRow(row, true))}
+          </thead>
+        )}
+        <tbody>{rows.slice(headerRows).map((row) => renderRow(row, false))}</tbody>
+      </table>
+    </div>
+  );
+}
+
+export function ArticleBody({ value, hasFaq }: { value: ArticleBodyNode[]; hasFaq: boolean }) {
   const { body, headingIds } = linkArticleSections(value, hasFaq);
   return (
-    <div className="mt-12 grid gap-6">
+    <div className="mt-12 grid grid-cols-1 gap-6">
       <PortableText value={body} components={articleComponents(headingIds)} />
     </div>
   );
