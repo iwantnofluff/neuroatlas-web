@@ -1,4 +1,5 @@
 import type { PortableTextBlock } from "next-sanity";
+import { isTextBlock, type ArticleBodyNode } from "@/lib/journal-types";
 
 export const FAQ_SECTION_ID = "article-faq";
 
@@ -10,6 +11,10 @@ type Section = { id: string; text: string };
 
 function blockText(block: PortableTextBlock) {
   return block.children.map((child) => (typeof child.text === "string" ? child.text : "")).join("");
+}
+
+function isListItem(node: ArticleBodyNode) {
+  return isTextBlock(node) && Boolean(node.listItem);
 }
 
 function words(text: string) {
@@ -38,11 +43,11 @@ function slugify(text: string) {
  * match and by word overlap otherwise, so the list's wording can differ
  * from the headings'. Items that already carry a link are left alone.
  */
-export function linkArticleSections(body: PortableTextBlock[], hasFaq: boolean) {
+export function linkArticleSections(body: ArticleBodyNode[], hasFaq: boolean) {
   const headingIds = new Map<string, string>();
   const used = new Set<string>([FAQ_SECTION_ID]);
   for (const block of body) {
-    if (!HEADING_STYLES.has(block.style ?? "")) continue;
+    if (!isTextBlock(block) || !HEADING_STYLES.has(block.style ?? "")) continue;
     const base = slugify(blockText(block)) || "section";
     let id = base;
     for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
@@ -50,15 +55,16 @@ export function linkArticleSections(body: PortableTextBlock[], hasFaq: boolean) 
     headingIds.set(block._key ?? "", id);
   }
 
-  const tocIndex = body.findIndex((block) => HEADING_STYLES.has(block.style ?? "") && TOC_HEADING.test(blockText(block).trim()));
+  const tocIndex = body.findIndex((block) => isTextBlock(block) && HEADING_STYLES.has(block.style ?? "") && TOC_HEADING.test(blockText(block).trim()));
   if (tocIndex === -1) return { body, headingIds };
 
   let end = tocIndex + 1;
-  while (end < body.length && body[end].listItem) end++;
-  const items = body.slice(tocIndex + 1, end);
+  while (end < body.length && isListItem(body[end])) end++;
+  const items = body.slice(tocIndex + 1, end).filter(isTextBlock);
 
   const sections: Section[] = body
     .slice(end)
+    .filter(isTextBlock)
     .filter((block) => block.style === "h2")
     .map((block) => ({ id: headingIds.get(block._key ?? "") ?? "", text: blockText(block) }));
   if (hasFaq) sections.push({ id: FAQ_SECTION_ID, text: "FAQ frequently asked questions" });

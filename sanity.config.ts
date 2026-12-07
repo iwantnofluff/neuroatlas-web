@@ -5,6 +5,8 @@ import { presentationTool, defineLocations } from "sanity/presentation";
 import { schemaTypes } from "./sanity/schemaTypes";
 import { neuroAtlasTheme } from "./sanity/theme";
 import { publishWithSlugHistory } from "./sanity/actions/publishWithSlugHistory";
+import { ScheduledBadge } from "./sanity/badges/scheduledBadge";
+import { structure } from "./sanity/structure";
 import { articlePath } from "./src/lib/journal-types";
 
 const projectId =
@@ -26,7 +28,7 @@ export default defineConfig({
   dataset,
   schema: { types: schemaTypes },
   plugins: [
-    structureTool(),
+    structureTool({ structure }),
     visionTool(),
     presentationTool({
       previewUrl: {
@@ -56,6 +58,7 @@ export default defineConfig({
       context.schemaType === "article"
         ? prev.map((action) => (action.action === "publish" ? publishWithSlugHistory(action) : action))
         : prev,
+    badges: (prev, context) => (context.schemaType === "article" ? [ScheduledBadge, ...prev] : prev),
   },
   theme: neuroAtlasTheme,
 });
