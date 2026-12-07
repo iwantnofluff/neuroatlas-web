@@ -17,6 +17,7 @@ const ARTICLE_PROJECTION = /* groq */ `{
   "faqs": coalesce(faqs[defined(question) && defined(answer)]{question, answer}, []),
   "body": coalesce(body[_type in ["block", "table"]], []),
   "image": mainImage,
+  "imageDimensions": mainImage.asset->metadata.dimensions{width, height},
   seo{
     metaTitle,
     metaDescription,
@@ -42,7 +43,8 @@ const PATH_BY_PREVIOUS_SLUG_QUERY = /* groq */ `
   *[_type == "article" && defined(slug.current) && $slug in previousSlugs && ${IS_LIVE}][0]{"slug": slug.current, category}
 `;
 
-type RawArticle = Omit<Article, "author" | "seo" | "featured"> & {
+type RawArticle = Omit<Article, "author" | "seo" | "featured" | "imageDimensions"> & {
+  imageDimensions: { width: number; height: number } | null;
   author: string | null;
   seo: {
     metaTitle: string | null;
@@ -63,6 +65,7 @@ function toArticle(raw: RawArticle, featured: boolean): Article {
     faqs: raw.faqs ?? [],
     body: raw.body ?? [],
     image: raw.image,
+    imageDimensions: raw.imageDimensions ?? undefined,
     featured,
     seo: raw.seo
       ? {

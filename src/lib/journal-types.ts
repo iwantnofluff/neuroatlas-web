@@ -39,6 +39,7 @@ export type Article = {
   faqs: { question: string; answer: string }[];
   body: ArticleBodyNode[];
   image: SanityImageSource;
+  imageDimensions?: { width: number; height: number };
   featured?: boolean;
   seo?: ArticleSeo;
 };
