@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
 import { ReadingProgressBar } from "@/components/ReadingProgressBar";
-import { ArticleHeroImage } from "@/components/ArticleHeroImage";
+import { ArticleThumbnail } from "@/components/ArticleThumbnail";
 import { articleDescription, articlePath, categorySlug, getAllArticlePaths, getArticleByPreviousSlug, getArticleBySlug } from "@/lib/journal";
 import { urlForImage } from "@/lib/sanity/image";
 import { siteUrl } from "@/lib/nav";
@@ -78,9 +78,6 @@ export default async function ArticlePage({
   }
 
   const url = `${siteUrl}${articlePath(article)}`;
-  const { width: sourceWidth, height: sourceHeight } = article.imageDimensions ?? { width: 1600, height: 900 };
-  const heroWidth = Math.min(sourceWidth, 1696);
-  const heroHeight = Math.round((heroWidth * sourceHeight) / sourceWidth);
   const ogImage =
     article.seo?.ogImage ??
     urlForImage(article.image).width(1200).height(630).fit("crop").url();
@@ -121,11 +118,11 @@ export default async function ArticlePage({
         </Reveal>
 
         <Reveal delay={0.1} y={20} className="mt-10">
-          <ArticleHeroImage
-            src={urlForImage(article.image).width(heroWidth).fit("max").url()}
-            alt={article.title}
-            width={heroWidth}
-            height={heroHeight}
+          <ArticleThumbnail
+            article={article}
+            maxWidth={1696}
+            priority
+            sizes="(min-width: 896px) 848px, calc(100vw - 48px)"
           />
         </Reveal>
 

@@ -1,12 +1,11 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import Image from "next/image";
 import { motion, type Variants } from "framer-motion";
+import { ArticleThumbnail } from "@/components/ArticleThumbnail";
 import { cn } from "@/lib/utils";
 import { useSafeReducedMotion } from "@/lib/useSafeReducedMotion";
 import { CATEGORIES, articlePath, categoryFromSlug, categorySlug, type Article, type ArticleCategory } from "@/lib/journal-types";
-import { urlForImage } from "@/lib/sanity/image";
 
 type Filter = "All" | ArticleCategory;
 
@@ -98,15 +97,12 @@ export function JournalGrid({ articles }: { articles: Article[] }) {
         {filtered.map((article) => (
           <motion.div key={article.slug} variants={cardVariants(reduceMotion)}>
             <a href={articlePath(article)} className="tap-press group block rounded-2xl">
-              <div className="relative aspect-video overflow-hidden rounded-2xl border border-navy/10 bg-navy/5">
-                <Image
-                  src={urlForImage(article.image).width(800).height(450).fit("crop").url()}
-                  alt={article.title}
-                  fill
-                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                  className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
-                />
-              </div>
+              <ArticleThumbnail
+                article={article}
+                maxWidth={800}
+                hoverable
+                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+              />
               <p className="mt-4 text-xs tracking-[0.15em] text-gold-deep uppercase">
                 {article.category}
               </p>
