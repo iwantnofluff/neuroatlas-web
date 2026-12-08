@@ -2,9 +2,9 @@ import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
 import { JournalGrid } from "@/components/JournalGrid";
+import { ArticleThumbnail } from "@/components/ArticleThumbnail";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { articlePath, getArticles } from "@/lib/journal";
-import { urlForImage } from "@/lib/sanity/image";
 import { NOT_YET_INDEXABLE, pageMetadata } from "@/lib/seo";
 
 /** An empty journal (category tabs and no articles) stays out of search
@@ -60,14 +60,14 @@ export default async function JournalPage() {
                 href={articlePath(featured)}
                 className="tap-press group grid items-center gap-8 rounded-3xl lg:grid-cols-12 lg:gap-12"
               >
-                <div className="relative aspect-[3/2] overflow-hidden rounded-3xl border border-navy/10 bg-navy/5 lg:col-span-7">
-                  <Image
-                    src={urlForImage(featured.image).width(1500).height(1000).fit("crop").url()}
-                    alt={featured.title}
-                    fill
+                <div className="lg:col-span-7">
+                  <ArticleThumbnail
+                    article={featured}
+                    maxWidth={1320}
                     priority
-                    sizes="(min-width: 1024px) 660px, 100vw"
-                    className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
+                    hoverable
+                    rounded="rounded-3xl"
+                    sizes="(min-width: 1152px) 660px, (min-width: 1024px) 58vw, calc(100vw - 48px)"
                   />
                 </div>
                 <div className="lg:col-span-5">
