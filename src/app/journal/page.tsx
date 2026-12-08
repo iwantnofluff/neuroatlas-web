@@ -2,7 +2,7 @@ import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
 import { JournalGrid } from "@/components/JournalGrid";
-import { ArticleThumbnail } from "@/components/ArticleThumbnail";
+import { ArticleCardImage } from "@/components/ArticleThumbnail";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { articlePath, getArticles } from "@/lib/journal";
 import { NOT_YET_INDEXABLE, pageMetadata } from "@/lib/seo";
@@ -61,11 +61,10 @@ export default async function JournalPage() {
                 className="tap-press group grid items-center gap-8 rounded-3xl lg:grid-cols-12 lg:gap-12"
               >
                 <div className="lg:col-span-7">
-                  <ArticleThumbnail
+                  <ArticleCardImage
                     article={featured}
                     maxWidth={1320}
                     priority
-                    hoverable
                     rounded="rounded-3xl"
                     sizes="(min-width: 1152px) 660px, (min-width: 1024px) 58vw, calc(100vw - 48px)"
                   />
