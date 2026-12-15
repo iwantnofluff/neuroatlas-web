@@ -141,7 +141,7 @@ export function Footer() {
     >
       {/* The grid — functional links + newsletter capture. Clean, small,
          muted at rest; gold on hover. */}
-      <div className="mx-auto w-full max-w-7xl px-6 pt-16 lg:px-10 lg:pt-20">
+      <div className="ml-[6.93vw] w-[87.67vw] pt-16 lg:pt-20">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-2">
             <span className="flex items-center gap-2.5 font-serif text-lg tracking-wide">
