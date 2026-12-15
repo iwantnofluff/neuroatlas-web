@@ -28,6 +28,15 @@ export function formatGoLive(publishedAt: string) {
   return new Date(publishedAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
+const altTextField = defineField({
+  name: "alt",
+  title: "Alt text",
+  description:
+    "Describe what the image shows for people using screen readers and for search engines, e.g. \"Navy NeuroAtlas band on a wrist\". If the image carries words, include them. Leave out \"image of\".",
+  type: "string",
+  validation: (Rule) => Rule.required().max(150).warning("Add alt text so the image is accessible and readable by search engines"),
+});
+
 const linkAnnotation = {
   name: "link",
   title: "Link",
@@ -171,6 +180,7 @@ export const article = defineType({
       title: "Main Image",
       type: "image",
       options: { hotspot: true },
+      fields: [altTextField],
       group: "media",
       validation: (Rule) => Rule.required(),
     }),
@@ -198,7 +208,7 @@ export const article = defineType({
           ],
           marks: { annotations: [linkAnnotation] },
         }),
-        defineArrayMember({ type: "image", options: { hotspot: true } }),
+        defineArrayMember({ type: "image", options: { hotspot: true }, fields: [altTextField] }),
         tableMember,
       ],
       components: { portableText: { plugins: withTableEditing } },

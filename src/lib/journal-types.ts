@@ -15,7 +15,14 @@ export type ArticleCategory = (typeof CATEGORIES)[number];
 export type ArticleTableCell = { _key: string; value?: PortableTextBlock[] };
 export type ArticleTableRow = { _key: string; cells?: ArticleTableCell[] };
 export type ArticleTable = { _type: "table"; _key: string; headerRows?: number; rows?: ArticleTableRow[] };
-export type ArticleBodyNode = PortableTextBlock | ArticleTable;
+export type ArticleBodyImage = {
+  _type: "image";
+  _key: string;
+  asset?: { _ref: string };
+  alt?: string;
+  dimensions?: { width: number; height: number };
+};
+export type ArticleBodyNode = PortableTextBlock | ArticleTable | ArticleBodyImage;
 
 export function isTextBlock(node: ArticleBodyNode): node is PortableTextBlock {
   return node._type === "block" && "children" in node;
@@ -40,6 +47,8 @@ export type Article = {
   body: ArticleBodyNode[];
   image: SanityImageSource;
   imageDimensions?: { width: number; height: number };
+  /** Alt text from Sanity; the title stands in when it is missing. */
+  imageAlt?: string;
   featured?: boolean;
   seo?: ArticleSeo;
 };
