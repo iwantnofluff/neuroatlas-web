@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { PortableText, type PortableTextComponents } from "next-sanity";
 import { Reveal } from "@/components/Reveal";
 import { siteUrl } from "@/lib/nav";
 import { linkArticleSections } from "@/lib/articleSections";
-import type { ArticleBodyNode, ArticleTable } from "@/lib/journal-types";
+import type { ArticleBodyImage, ArticleBodyNode, ArticleTable } from "@/lib/journal-types";
+import { urlForImage } from "@/lib/sanity/image";
 
 const HEADING = "scroll-mt-28 text-balance font-serif font-normal uppercase tracking-normal text-navy";
 const LINK =
@@ -55,6 +57,7 @@ function articleComponents(headingIds: Map<string, string>): PortableTextCompone
     marks: { link: linkMark },
     types: {
       table: ({ value, index }) => revealed(index, <ArticleTableView table={value} />),
+      image: ({ value, index }) => revealed(index, <ArticleBodyImageView image={value} />),
     },
   };
 }
@@ -84,6 +87,27 @@ const cellComponents: PortableTextComponents = {
   },
   marks: { link: linkMark },
 };
+
+const BODY_IMAGE_MAX_WIDTH = 1696;
+
+function ArticleBodyImageView({ image }: { image: ArticleBodyImage }) {
+  if (!image.asset) return null;
+  const source = image.dimensions ?? { width: 1600, height: 900 };
+  const width = Math.min(source.width, BODY_IMAGE_MAX_WIDTH);
+  const height = Math.round((width * source.height) / source.width);
+  return (
+    <figure className="my-4 overflow-hidden rounded-2xl border border-navy/10 bg-navy/5">
+      <Image
+        src={urlForImage(image).width(width).fit("max").url()}
+        alt={image.alt?.trim() ?? ""}
+        width={width}
+        height={height}
+        sizes="(min-width: 896px) 848px, calc(100vw - 48px)"
+        className="block h-auto w-full"
+      />
+    </figure>
+  );
+}
 
 function ArticleTableView({ table }: { table: ArticleTable }) {
   const rows = table.rows ?? [];

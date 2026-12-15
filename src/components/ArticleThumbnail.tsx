@@ -7,7 +7,7 @@ const HOVER_ZOOM =
   "transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]";
 
 type ThumbnailProps = {
-  article: Pick<Article, "image" | "imageDimensions" | "title">;
+  article: Pick<Article, "image" | "imageDimensions" | "imageAlt" | "title">;
   maxWidth: number;
   sizes: string;
   priority?: boolean;
@@ -23,7 +23,7 @@ export function ArticleThumbnail({ article, maxWidth, sizes, priority = false, r
     <div className={`overflow-hidden border border-navy/10 bg-navy/5 ${rounded}`}>
       <Image
         src={urlForImage(article.image).width(width).fit("max").url()}
-        alt={article.title}
+        alt={article.imageAlt ?? article.title}
         width={width}
         height={height}
         priority={priority}
@@ -50,7 +50,7 @@ export function ArticleCardImage({ article, maxWidth, sizes, priority = false, r
       />
       <Image
         src={urlForImage(article.image).width(maxWidth).fit("max").url()}
-        alt={article.title}
+        alt={article.imageAlt ?? article.title}
         fill
         priority={priority}
         sizes={sizes}

@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Menu } from "lucide-react";
 import { useMotionValueEvent, useScroll } from "framer-motion";
-import { organisationsNav, primaryNav } from "@/lib/nav";
+import { isNavGroup, organisationsNav, primaryNav } from "@/lib/nav";
+import { NavDropdown } from "@/components/NavDropdown";
 import { ShimmerLink } from "@/components/ui/shimmer-button";
 import {
   Sheet,
@@ -17,6 +18,9 @@ import {
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { LogoMark } from "@/components/LogoMark";
+
+const mobileLinkClass =
+  "text-sm text-ink/80 transition-[color,text-shadow] duration-300 hover:text-gold-deep focus-visible:text-gold-deep hover:[text-shadow:0_0_14px_color-mix(in_oklab,var(--color-gold)_55%,transparent)] focus-visible:[text-shadow:0_0_14px_color-mix(in_oklab,var(--color-gold)_55%,transparent)]";
 
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -77,6 +81,18 @@ export function Header() {
     );
   });
 
+  const desktopLinkClass = cn(
+    "whitespace-nowrap text-sm transition-[color,text-shadow] duration-300",
+    "hover:[text-shadow:0_0_14px_color-mix(in_oklab,var(--color-gold)_65%,transparent)]",
+    "focus-visible:[text-shadow:0_0_14px_color-mix(in_oklab,var(--color-gold)_65%,transparent)]",
+    // A light gold reads fine over the dark hero, but is too
+    // low-contrast against the cream header once it solidifies
+    // — the deeper gold tone keeps the hover state legible there.
+    scrolled
+      ? "text-ink/75 hover:text-gold-deep focus-visible:text-gold-deep"
+      : "text-cream/80 hover:text-gold focus-visible:text-gold"
+  );
+
   return (
     <header
       className={cn(
@@ -109,25 +125,15 @@ export function Header() {
         </Link>
 
         <nav className="hidden items-center gap-8 xl:flex">
-          {primaryNav.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "whitespace-nowrap text-sm transition-[color,text-shadow] duration-300",
-                "hover:[text-shadow:0_0_14px_color-mix(in_oklab,var(--color-gold)_65%,transparent)]",
-                "focus-visible:[text-shadow:0_0_14px_color-mix(in_oklab,var(--color-gold)_65%,transparent)]",
-                // A light gold reads fine over the dark hero, but is too
-                // low-contrast against the cream header once it solidifies
-                // — the deeper gold tone keeps the hover state legible there.
-                scrolled
-                  ? "text-ink/75 hover:text-gold-deep focus-visible:text-gold-deep"
-                  : "text-cream/80 hover:text-gold focus-visible:text-gold"
-              )}
-            >
-              {item.label}
-            </Link>
-          ))}
+          {primaryNav.map((item) =>
+            isNavGroup(item) ? (
+              <NavDropdown key={item.label} group={item} scrolled={scrolled} triggerClassName={desktopLinkClass} />
+            ) : (
+              <Link key={item.href} href={item.href} className={desktopLinkClass}>
+                {item.label}
+              </Link>
+            )
+          )}
         </nav>
 
         <div className="hidden items-center gap-3 xl:flex">
@@ -198,16 +204,26 @@ export function Header() {
               </SheetDescription>
             </SheetHeader>
             <nav className="flex flex-col gap-4 px-4">
-              {primaryNav.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setOpen(false)}
-                  className="text-sm text-ink/80 transition-[color,text-shadow] duration-300 hover:text-gold-deep focus-visible:text-gold-deep hover:[text-shadow:0_0_14px_color-mix(in_oklab,var(--color-gold)_55%,transparent)] focus-visible:[text-shadow:0_0_14px_color-mix(in_oklab,var(--color-gold)_55%,transparent)]"
-                >
-                  {item.label}
-                </Link>
-              ))}
+              {primaryNav.map((item) =>
+                isNavGroup(item) ? (
+                  <div key={item.label} className="flex flex-col gap-3">
+                    <p className="text-xs tracking-[0.15em] text-gold-deep uppercase">{item.label}</p>
+                    <ul className="flex flex-col gap-3 border-l border-gold-deep/30 pl-4">
+                      {item.children.map((child) => (
+                        <li key={child.href}>
+                          <Link href={child.href} onClick={() => setOpen(false)} className={mobileLinkClass}>
+                            {child.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : (
+                  <Link key={item.href} href={item.href} onClick={() => setOpen(false)} className={mobileLinkClass}>
+                    {item.label}
+                  </Link>
+                )
+              )}
               <Link
                 href={organisationsNav.href}
                 onClick={() => setOpen(false)}

@@ -3,19 +3,28 @@ export type NavLink = {
   href: string;
 };
 
-// Primary header nav — Title Case per Copy V2. "The Science" sits right
-// after "The Band" per the client's own explicit nav update — restored
-// here (see footerNav's own comment on its earlier removal from the
-// footer specifically). "Toolkits" removed (that page is gone — see
-// /inside-the-app's own Train Categories section, which absorbed its
-// content); "Inside The App" takes its old slot instead.
-export const primaryNav: NavLink[] = [
+export type NavGroup = {
+  label: string;
+  children: NavLink[];
+};
+
+export function isNavGroup(item: NavLink | NavGroup): item is NavGroup {
+  return "children" in item;
+}
+
+export const primaryNav: (NavLink | NavGroup)[] = [
   { label: "How It Works", href: "/how-it-works" },
   { label: "The Band", href: "/band" },
   { label: "The Science", href: "/the-science" },
   { label: "Inside The App", href: "/inside-the-app" },
-  { label: "Privacy", href: "/privacy" },
-  { label: "About", href: "/about" },
+  {
+    label: "About",
+    children: [
+      { label: "About Us", href: "/about" },
+      { label: "Journal", href: "/journal" },
+      { label: "Privacy", href: "/privacy" },
+    ],
+  },
 ];
 
 // The business route sits apart from the consumer links: the header shows it
